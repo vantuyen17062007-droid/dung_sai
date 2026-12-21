@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn tập Dung sai và Kỹ thuật đo</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f6;--card:#fff;--ink:#14283f;--line:#8ea6bf;--blue:#1458a8;--ok:#d8f0df;--no:#fbdcda}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1b2a;--card:#17273a;--ink:#e6eef7;--line:#4c6785;--blue:#7ab6ff;--ok:#1d4a31;--no:#5a2b2c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 14px}
+h1{font-size:1.6rem;margin:0 0 14px;border-bottom:3px double var(--ink);padding-bottom:8px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+select{max-width:100%}
+#card{background:var(--card);border:2px solid var(--ink);padding:16px}
+#q{font-weight:600;font-size:1.1rem}
+.o{display:block;width:100%;text-align:left;margin:8px 0}
+.o.ok{background:var(--ok);font-weight:600}.o.no{background:var(--no)}
+.o:disabled{cursor:default;opacity:1;color:var(--ink)}
+.nav{display:flex;justify-content:space-between;margin-top:12px}
+#st{margin:10px 0;color:var(--blue);font-weight:600}
+</style></head><body><main>
+<h1>Ôn tập lí thuyết Dung sai và Kỹ thuật đo</h1>
+<div class="bar"><select id="top" aria-label="Chọn phần"></select><button id="mix">Trộn câu</button><button id="exam">Thi thử 16 câu</button><button id="redo">Làm lại câu sai</button><button id="reset">Làm lại từ đầu</button></div>
+<div id="st" aria-live="polite"></div>
+<div id="card"><div id="q"></div><div id="os"></div><div class="nav"><button id="prev">Câu trước</button><button id="next">Câu sau</button></div></div>
+</main>
+<script>
+// Mỗi dòng: câu hỏi|đáp án đúng|3 phương án sai
+const D=`#Đổi lẫn chức năng, kích thước danh nghĩa, kích thước thực
+Tính lắp lẫn là khả năng các chi tiết cùng loại|thay thế được cho nhau khi lắp ráp, sửa chữa|có kích thước giống nhau tuyệt đối|được gia công trên cùng một máy|có cùng khối lượng và màu sắc
+Cơ sở để chi tiết đạt tính đổi lẫn là|sai số nằm trong phạm vi cho phép|không tồn tại sai số gia công|dùng cùng một người thợ|dùng vật liệu đắt tiền
+Ý nghĩa của đổi lẫn chức năng đối với sản xuất là|tạo điều kiện chuyên môn hóa, hạ giá thành|loại bỏ hoàn toàn khâu kiểm tra|làm tăng thời gian lắp ráp|buộc sửa nguội từng chi tiết
+Đối với sửa chữa máy, đổi lẫn chức năng giúp|thay thế nhanh chi tiết hỏng|không cần chi tiết dự trữ|chi tiết không bị mòn|không cần bản vẽ
+Điều kiện để thống nhất và tiêu chuẩn hóa quốc tế là|quy định dung sai dựa trên tính lắp lẫn|mỗi xưởng tự chọn kích thước|bỏ dung sai trên bản vẽ|chỉ dùng máy vạn năng
+Kích thước danh nghĩa là kích thước|xác định từ tính toán, dùng làm gốc tính sai lệch|đo được trên chi tiết sau gia công|lớn nhất cho phép của chi tiết|nhỏ nhất cho phép của chi tiết
+Sau khi tính theo độ bền, kích thước danh nghĩa thường được|quy tròn theo dãy kích thước tiêu chuẩn|giữ nguyên mọi số lẻ|cộng thêm dung sai|thay bằng kích thước thực
+Kích thước thực là kích thước|nhận được bằng đo với sai số cho phép|ghi trên bản vẽ thiết kế|tính từ điều kiện bền|trung bình của hai kích thước giới hạn
+Chi tiết lỗ đạt yêu cầu khi|Dmin ≤ Dt ≤ Dmax|Dt ≥ Dmax|Dt ≤ Dmin|Dt = DN
+Trong cơ khí, kích thước trên bản vẽ ghi theo mm và|không ghi chữ mm|bắt buộc ghi chữ mm|ghi kèm đơn vị µm|ghi kèm đơn vị cm
+Kí hiệu dmax biểu thị|kích thước giới hạn lớn nhất của trục|kích thước giới hạn lớn nhất của lỗ|sai lệch trên của trục|dung sai của trục
+Đại lượng nào dùng để xác định chi tiết đạt hay không?|Hai kích thước giới hạn|Riêng kích thước danh nghĩa|Khối lượng chi tiết|Đơn vị dung sai
+Dãy kích thước tiêu chuẩn có tác dụng chính là|hạn chế số loại kích thước, dao và dụng cụ đo|tăng số loại dao cắt|thay thế việc quy định dung sai|loại bỏ sai số gia công
+Hai bạc cùng số hiệu lắp được vào cùng một trục mà không sửa thêm là nhờ|tính đổi lẫn chức năng|độ cứng của vật liệu|khối lượng bằng nhau|cùng ngày sản xuất
+Đổi lẫn chức năng là nguyên tắc cơ bản của|thiết kế và chế tạo|hạch toán kế toán|bảo quản kho|vận chuyển hàng hóa
+Đổi lẫn cho phép tổ chức sản xuất|chi tiết dự trữ để thay thế|đơn chiếc có sửa lắp|không theo tiêu chuẩn|không cần dung sai
+Các chi tiết đổi lẫn được dù không giống tuyệt đối vì sai số|nằm trong giới hạn quy định|có trị số bằng không|luôn cùng dấu|luôn bằng nhau
+Kí hiệu DN dùng để chỉ|kích thước danh nghĩa của lỗ|kích thước thực của lỗ|dung sai của lỗ|độ dôi nhỏ nhất
+Trong một mối ghép, kích thước danh nghĩa của lỗ và trục|bằng nhau|luôn khác nhau|chênh nhau bằng dung sai|chênh nhau bằng độ hở
+Kích thước dùng làm gốc để tính sai lệch là|kích thước danh nghĩa|kích thước thực|kích thước giới hạn lớn nhất|kích thước giới hạn nhỏ nhất
+Kí hiệu Dt, dt là|kích thước thực|kích thước tiêu chuẩn|dung sai kích thước|kích thước trung bình khoảng
+Kích thước giới hạn là|hai kích thước lớn nhất và nhỏ nhất cho phép|kích thước đo được sau gia công|kích thước quy tròn từ tính toán|kích thước của phôi ban đầu
+Trục có d = 20 mm, dmax = 20,021, dmin = 20,008. Trục đạt là|dt = 20,015|dt = 20,000|dt = 20,025|dt = 20,005
+#Sai lệch giới hạn, hệ thống lỗ và trục
+Sai lệch giới hạn trên của trục là|es = dmax − dN|es = dmin − dN|es = dN − dmax|es = dmax − dmin
+Sai lệch giới hạn dưới của lỗ là|EI = Dmin − DN|EI = Dmax − DN|EI = DN − Dmin|EI = Dmax − Dmin
+Dung sai của lỗ được tính|TD = ES − EI|TD = ES + EI|TD = EI − ES|TD = Dmax − DN
+Giá trị dung sai kích thước luôn|dương|âm|bằng không|cùng dấu với sai lệch dưới
+Dung sai càng lớn thì|độ chính xác yêu cầu càng thấp|độ chính xác yêu cầu càng cao|chi phí gia công càng lớn|kích thước danh nghĩa càng lớn
+Lắp ghép lỏng là lắp ghép trong đó|lỗ lớn hơn trục, luôn có độ hở|trục lớn hơn lỗ, luôn có độ dôi|có thể hở hoặc dôi|lỗ luôn nhỏ hơn trục
+Độ hở lớn nhất được tính|Smax = ES − ei|Smax = EI − es|Smax = es − EI|Smax = ES − es
+Độ dôi lớn nhất được tính|Nmax = es − EI|Nmax = ei − ES|Nmax = ES − ei|Nmax = EI − es
+Dung sai của lắp ghép bằng|TD + Td|TD − Td|(TD + Td)/2|TD × Td
+Trong lắp ghép trung gian, dung sai lắp ghép bằng|Smax + Nmax|Smax − Nmax|Smax − Smin|(Smax + Nmax)/2
+Trong hệ thống lỗ cơ bản, lỗ cơ sở có|EI = 0, ES = +TD|ES = 0, EI = −TD|EI = −ES|es = 0, ei = −Td
+Trong hệ thống trục cơ bản, trục cơ sở có|es = 0, ei = −Td|ei = 0, es = +Td|es = −ei|EI = 0, ES = +TD
+Để tạo các kiểu lắp khác nhau trong hệ lỗ, ta thay đổi|miền dung sai của trục|miền dung sai của lỗ|kích thước danh nghĩa|chi tiết cơ sở
+Hệ thống lỗ thường được ưu tiên vì|lỗ khó gia công chính xác hơn trục|trục khó gia công chính xác hơn lỗ|lỗ không cần dung sai|trục không đo được
+Kiểu lắp nào là lắp chặt?|H7/s6|H7/g6|H7/k6|H7/h6
+Lỗ Ø50 +0,030 (EI = 0) có Dmax bằng|50,030 mm|50,000 mm|49,970 mm|50,060 mm
+Trục Ø40, es = −0,025, ei = −0,050 có dmin bằng|39,950 mm|39,975 mm|40,025 mm|40,050 mm
+Trục có es = +0,018, ei = +0,002 có dung sai|16 µm|20 µm|18 µm|2 µm
+Lỗ có ES = +0,025, EI = 0 và trục es = −0,020, ei = −0,041. Smax là|66 µm|45 µm|20 µm|41 µm
+Lỗ có ES = +0,025, EI = 0 và trục es = −0,020, ei = −0,041. Smin là|20 µm|66 µm|25 µm|0 µm
+Lỗ ES = +25 µm, EI = 0; trục es = +59, ei = +43 µm. Nmax là|59 µm|43 µm|18 µm|34 µm
+Lắp ghép chặt có đặc điểm|trục luôn lớn hơn lỗ|lỗ luôn lớn hơn trục|luôn có độ hở|miền dung sai hai chi tiết xen nhau
+Lắp ghép trung gian có đặc điểm|hai miền dung sai xen lẫn nhau|miền lỗ luôn cao hơn miền trục|miền trục luôn cao hơn miền lỗ|chỉ dùng cho ổ trượt
+Mối ghép cần chuyển động tương đối nên chọn|lắp lỏng|lắp chặt|lắp ép nóng|lắp có độ dôi lớn
+Trục cơ sở được kí hiệu bằng chữ|h|H|js|A
+Lỗ cơ sở được kí hiệu bằng chữ|H|h|JS|Z
+Miền dung sai của lỗ được kí hiệu bằng|chữ cái in hoa|chữ cái thường|chữ số La Mã|chữ Hy Lạp
+Kiểu lắp nào thuộc hệ thống trục?|F8/h7|H7/f7|H8/e8|H7/p6
+Kiểu lắp nào thuộc hệ thống lỗ?|H7/g6|G7/h6|K7/h6|P7/h6
+Hai kiểu lắp H7/k6 và K7/h6 có|đặc tính lắp ghép giống nhau|cùng chi tiết cơ sở|đặc tính trái ngược|cùng miền dung sai trục
+Cấp chính xác nào sau đây cao nhất?|IT5|IT7|IT10|IT14
+Số cấp chính xác kích thước theo tiêu chuẩn là|20|14|16|12
+#Chuỗi kích thước
+Chuỗi kích thước là|các kích thước nối tiếp nhau tạo vòng khép kín|các kích thước song song không nối nhau|các kích thước có cùng dung sai|dãy kích thước tiêu chuẩn
+Mỗi chuỗi kích thước có số khâu khép kín là|một|hai|ba|tùy số khâu thành phần
+Khâu khép kín là khâu|được xác định bởi các khâu thành phần|do gia công trực tiếp quyết định|luôn có kích thước lớn nhất|độc lập với các khâu khác
+Khâu tăng là khâu khi tăng kích thước thì khâu khép kín|tăng|giảm|không đổi|bằng không
+Khâu giảm là khâu khi tăng kích thước thì khâu khép kín|giảm|tăng|không đổi|tăng gấp đôi
+Kích thước danh nghĩa khâu khép kín của chuỗi đường thẳng bằng|tổng khâu tăng trừ tổng khâu giảm|tổng tất cả các khâu|tổng khâu giảm trừ tổng khâu tăng|trung bình các khâu
+Dung sai khâu khép kín (đổi lẫn hoàn toàn) bằng|tổng dung sai các khâu thành phần|tổng Ti tăng trừ tổng Ti giảm|dung sai khâu lớn nhất|trung bình các dung sai
+Chuỗi mà các khâu thuộc nhiều chi tiết lắp với nhau là|chuỗi kích thước lắp|chuỗi kích thước chi tiết|chuỗi không gian|chuỗi công nghệ đơn
+Bài toán thuận của chuỗi kích thước là|biết khâu thành phần, tìm khâu khép kín|biết khâu khép kín, tìm khâu thành phần|tìm trình tự gia công|tìm cấp nhám bề mặt
+Nhược điểm của đổi lẫn hoàn toàn khi chuỗi nhiều khâu là|khâu thành phần đòi hỏi độ chính xác cao|khó lắp ráp|không thể chuyên môn hóa|phải sửa nguội khi lắp
+Mỗi kích thước trong chuỗi kích thước được gọi là|một khâu|một miền|một cấp|một chuẩn
+Điều kiện tạo thành chuỗi kích thước là các kích thước|nối tiếp và khép kín|cùng trị số|cùng nằm trên một chi tiết|cùng cấp chính xác
+Chuỗi mà tất cả các khâu thuộc một chi tiết là|chuỗi chi tiết|chuỗi lắp|chuỗi không gian|chuỗi bộ phận
+Chuỗi có các khâu song song nhau là chuỗi|đường thẳng|mặt phẳng|không gian|góc
+Khâu thành phần có kích thước|do gia công quyết định, độc lập nhau|phụ thuộc khâu khép kín|hình thành sau cùng|luôn bằng nhau
+Với chuỗi chi tiết, muốn xác định khâu khép kín phải biết|trình tự gia công|vật liệu chi tiết|khối lượng chi tiết|cấp nhám bề mặt
+Khi lắp bộ phận máy, khe hở hình thành sau cùng thường là|khâu khép kín|khâu tăng|khâu giảm|khâu thành phần
+Chuỗi có A1 tăng, A2 giảm, A1 = 50, A2 = 20 thì khâu khép kín là|30|70|20|50
+Chuỗi có T1 = 0,1; T2 = 0,05; T3 = 0,05 thì TΣ bằng|0,2|0,1|0,05|0
+ES của khâu khép kín bằng|ΣES tăng trừ Σei giảm|ΣES tăng trừ Σes giảm|ΣEI tăng trừ Σes giảm|ΣES tăng cộng Σes giảm
+EI của khâu khép kín bằng|ΣEI tăng trừ Σes giảm|ΣES tăng trừ Σei giảm|ΣEI tăng trừ Σei giảm|ΣEI tăng cộng Σei giảm
+Bài toán nghịch của chuỗi kích thước là|biết khâu khép kín, tìm khâu thành phần|biết khâu thành phần, tìm khâu khép kín|đo khâu khép kín bằng dụng cụ|tìm số khâu của chuỗi
+#Ghi kích thước và nguyên tắc đo
+Yêu cầu khi ghi kích thước đã được tiêu chuẩn hóa là|dùng kích thước tiêu chuẩn|chọn số lẻ tùy ý|ghi theo kích thước thực|không ghi dung sai
+Việc ghi kích thước trên bản vẽ chi tiết phải đảm bảo|chất lượng làm việc và dễ gia công|số kích thước nhiều nhất|dung sai nhỏ nhất có thể|bản vẽ ít hình chiếu nhất
+Kích thước lắp ghép thông dụng gồm|trụ trơn, ổ lăn, then, then hoa|chiều dài tự do, góc lượn|chiều rộng vát mép|chiều dài rãnh thoát dao
+Với kích thước chức năng chiều dài, sai lệch được xác định bằng|giải chuỗi kích thước|đo mẫu ngẫu nhiên|tra cấp nhám|chọn theo màu vật liệu
+Khi lập chuỗi để ghi kích thước, yêu cầu chung của bộ phận máy là|khâu khép kín|khâu tăng|khâu giảm|khâu tự do
+Trên bản vẽ, sai lệch giới hạn bằng không thì|không ghi|ghi ở giữa hai dấu ngoặc|ghi bằng chữ T|bắt buộc ghi trước kích thước
+Kí hiệu lắp ghép Ø40 H7/js6 cho biết|miền dung sai lỗ H7, trục js6|miền dung sai trục H7, lỗ js6|lỗ cấp 6, trục cấp 7|lắp theo hệ thống trục
+Đo lường là việc|so sánh đại lượng cần đo với đơn vị đo|chỉ xem chi tiết đạt hay không|sửa chi tiết cho đúng|tính dung sai lắp ghép
+Phương pháp đo có áp lực giữa đầu đo và chi tiết là đo|tiếp xúc|không tiếp xúc|gián tiếp|tổng hợp
+Đo mà chỉ thị là toàn bộ giá trị cần đo gọi là đo|tuyệt đối|so sánh|gián tiếp|không tiếp xúc
+Dùng đồng hồ so đã chỉnh 0 theo mẫu chuẩn là đo|so sánh|tuyệt đối|gián tiếp|quang học
+Trong đo so sánh, kết quả đo Q bằng|Q0 + X|Q0 − 2X|X/Q0|Q0 × X
+Đo chu vi để suy ra đường kính là đo|gián tiếp|trực tiếp|so sánh|tuyệt đối
+Kiểm tra dùng để phân sản phẩm đạt và không đạt là kiểm tra|thu nhận|trong khi gia công|yếu tố|công nghệ
+Kiểm tra nhằm tác động ngược điều chỉnh hệ thống công nghệ là kiểm tra|trong khi gia công|thu nhận|tổng hợp|nghiệm thu cuối
+Kiểm tra đồng thời ảnh hưởng của nhiều yếu tố là kiểm tra|tổng hợp|yếu tố|trực tiếp|thu nhận
+Giá trị chia độ của dụng cụ càng nhỏ thì|độ chính xác đo càng cao|phạm vi đo càng lớn|độ chính xác đo càng thấp|áp lực đo càng lớn
+Tỷ số giữa thay đổi đầu ra và thay đổi đầu vào là|độ nhạy|giá trị chia độ|phạm vi đo|sai số hệ thống
+Nguyên tắc Abbe yêu cầu kích thước đo và mẫu|nằm trên cùng một đường thẳng|đặt vuông góc nhau|đặt song song cách xa nhau|có cùng khối lượng
+Nguyên tắc chuỗi kích thước ngắn nhất nhằm|đạt độ chính xác đo cao nhất|giảm kích thước chi tiết|tăng số khâu đo|giảm số chi tiết đo
+Nguyên tắc chuẩn thống nhất yêu cầu chuẩn kiểm tra|trùng chuẩn thiết kế và chuẩn công nghệ|khác chuẩn thiết kế|chọn tùy người đo|luôn là mặt thô
+Nguyên tắc kinh tế trong đo lường là|đảm bảo độ chính xác với giá đo thấp nhất|luôn dùng máy đo đắt nhất|bỏ qua kiểm tra để giảm giá|đo mỗi chi tiết nhiều lần
+Ghi kích thước phải tạo điều kiện dễ nhất cho việc|gia công chi tiết|trang trí bản vẽ|đóng gói sản phẩm|tính giá vật liệu
+Đặc tính của mối ghép thông dụng thường được quyết định bởi|một số ít kích thước|mọi kích thước của máy|khối lượng chi tiết|màu sơn bề mặt
+Bước đầu khi ghi kích thước chức năng là|phân tích bản vẽ lắp và yêu cầu chung|tra nhám bề mặt|chọn máy gia công|đo chi tiết mẫu
+Sai lệch giới hạn trên được ghi ở|phía trên, bên cạnh kích thước danh nghĩa|phía dưới kích thước danh nghĩa|trong khung tên bản vẽ|bên trái đường gióng
+Trong kí hiệu lắp ghép dạng phân số, tử số chỉ|miền dung sai của lỗ|miền dung sai của trục|cấp nhám bề mặt|sai lệch vị trí
+Hệ đơn vị đo được dùng làm cơ sở quy định đơn vị hợp pháp là|SI|CGS|Anh – Mỹ|MKfS
+Trong công thức X = A·X0, X0 là|đơn vị đo|đại lượng cần đo|kết quả bằng số|sai số đo
+Đo bằng máy đo quang không chạm chi tiết là đo|không tiếp xúc|tiếp xúc|so sánh cơ khí|tổng hợp
+Đo đường kính trục bằng panme là đo|trực tiếp|gián tiếp|không tiếp xúc|tổng hợp
+Calíp dùng để|kiểm tra chi tiết đạt hay không|đo trị số kích thước thực|đo độ nhám Ra|gia công tinh lỗ
+Calíp nút dùng để kiểm tra|lỗ|trục|nhám bề mặt|độ cứng
+Calíp hàm dùng để kiểm tra|trục|lỗ|ren trong|độ phẳng
+Phạm vi đo là|khoảng giá trị phương tiện đo được|giá trị một vạch chia|thay đổi nhỏ nhất nhận biết được|tỷ số truyền của dụng cụ
+Thay đổi nhỏ nhất ở đầu vào còn gây được chuyển vị ở đầu ra là|độ nhạy giới hạn|phạm vi đo|giá trị chia độ|sai số ngẫu nhiên
+Phân loại phương tiện đo theo đặc tính sử dụng gồm|vạn năng và chuyên dùng|tiếp xúc và không tiếp xúc|tuyệt đối và so sánh|trực tiếp và gián tiếp
+Dụng cụ nào không tuân theo nguyên tắc Abbe?|Thước cặp|Panme đo ngoài|Máy đo có mẫu thẳng hàng|Đầu panme đo sâu đồng trục
+#Nguyên nhân và phân loại sai số gia công
+Sai số gia công là|sự không phù hợp của chi tiết sau gia công so với yêu cầu|sai số chỉ do dụng cụ đo|hiệu hai kích thước giới hạn|độ hở của mối ghép
+Mũi khoan bị mòn làm sai kích thước thuộc nguyên nhân|độ chính xác của dụng cụ cắt|biến dạng do kẹp|rung động của nền|phương pháp đo
+Kẹp ống mỏng quá chặt khi gia công sẽ gây|biến dạng do lực kẹp|biến dạng nhiệt|mòn dao|sai số dụng cụ đo
+Độ cứng vững ảnh hưởng đến sai số gia công là của|hệ thống máy, đồ gá, dao, chi tiết|riêng dụng cụ đo|riêng bản vẽ|riêng phôi liệu
+Rung động khi cắt ảnh hưởng rõ đến|độ nhẵn bề mặt|kích thước danh nghĩa|hệ thống lắp ghép|cấp chính xác ổ lăn
+Kết cấu đúc, rèn không hợp lý dễ gây|ứng suất bên trong và biến dạng|mòn dụng cụ đo|sai số đọc số|tăng cấp chính xác
+Sai số gia công được chia thành|sai số hệ thống và sai số ngẫu nhiên|sai số dương và sai số âm|sai số lỗ và sai số trục|sai số tĩnh và sai số bền
+Sai số hệ thống là sai số có trị số|không đổi hoặc đổi theo quy luật xác định|thay đổi không theo quy luật|luôn bằng không|chỉ xuất hiện một lần
+Sai số ngẫu nhiên là sai số|khác nhau ở các chi tiết, không theo quy luật|không đổi trong cả loạt|tăng đều theo thời gian|biết trước được trị số
+Dao doa sai đường kính gây ra sai số|hệ thống cố định|hệ thống thay đổi|ngẫu nhiên|đo
+Dao mòn dần theo thời gian gây ra sai số|hệ thống thay đổi|hệ thống cố định|ngẫu nhiên|thô đại
+Lượng dư và cơ tính phôi không đều chủ yếu gây sai số|ngẫu nhiên|hệ thống cố định|hệ thống thay đổi|thiết kế
+Kích thước loạt chi tiết gia công cùng điều kiện thường phân bố theo|quy luật chuẩn Gauss|quy luật đều|đường thẳng|quy luật mũ
+Xác suất kích thước nằm trong khoảng ±3σ xấp xỉ|99,73%|68,27%|95,45%|50%
+Xác suất kích thước nằm trong khoảng ±2σ xấp xỉ|95,45%|68,27%|99,73%|86,64%
+Xác suất kích thước nằm trong khoảng ±σ xấp xỉ|68,27%|50%|95,45%|99,73%
+Điều kiện cần để không có phế phẩm là|6σ ≤ T|6σ ≥ T|σ ≥ T|3σ ≥ T
+Đường cong phân bố chuẩn cho thấy kích thước càng gần trung tâm thì|số chi tiết càng nhiều|số chi tiết càng ít|phế phẩm càng nhiều|dung sai càng lớn
+Mục đích phân loại sai số gia công là để|tìm cách khắc phục phù hợp|tăng số loại chi tiết|thay đổi kích thước danh nghĩa|bỏ qua khâu kiểm tra
+Lực cắt làm dao và chi tiết bị đẩy lệch do hệ thống thiếu|độ cứng vững|độ nhẵn|độ dẫn điện|tính đổi lẫn
+Nhiệt sinh ra khi cắt gây sai số do|biến dạng nhiệt|biến dạng do kẹp|sai số chuẩn đo|mòn bản vẽ
+Đọc sai vạch trên thước thuộc nguyên nhân do|người thợ khi đo|dụng cụ cắt|đồ gá|phôi liệu
+Đồ gá kém cứng vững là nguyên nhân gây|sai số gia công|tăng độ chính xác|giảm nhám bề mặt|tăng tính đổi lẫn
+Sai số hệ thống gồm hai loại|cố định và thay đổi|cục bộ và tích lũy|lớn và nhỏ|hình dạng và vị trí
+Sai số có trị số không đổi trong suốt quá trình gia công là|hệ thống cố định|hệ thống thay đổi|ngẫu nhiên|thô đại
+Sai số biến đổi theo quy luật xác định theo thời gian là|hệ thống thay đổi|ngẫu nhiên|hệ thống cố định|đo gián tiếp
+Sai số nào có thể khử bằng cách điều chỉnh máy?|Hệ thống cố định|Ngẫu nhiên|Do vật liệu không đều|Do rung động bất thường
+Tổ chức vật liệu không đồng đều gây ra sai số|ngẫu nhiên|hệ thống cố định|hệ thống thay đổi|do bản vẽ
+Sai số do máy giãn nở nhiệt dần khi mới chạy là|hệ thống thay đổi|hệ thống cố định|ngẫu nhiên|sai số đọc
+Đại lượng σ trong phân bố chuẩn đặc trưng cho|độ phân tán kích thước|kích thước danh nghĩa|sai lệch cơ bản|số chi tiết của loạt
+#Kí hiệu, sai lệch hình dạng và vị trí
+Sai lệch nào thuộc sai lệch hình dạng?|Độ trụ|Độ đảo|Độ đồng trục|Độ vuông góc
+Sai lệch độ tròn được xét so với|vòng tròn áp|đường thẳng áp|mặt phẳng áp|đường tâm chuẩn
+Sai lệch độ phẳng là khoảng cách lớn nhất từ bề mặt thực đến|mặt phẳng áp|mặt trụ áp|vòng tròn áp|đường tâm chuẩn
+Sai lệch độ trụ là khoảng cách lớn nhất từ bề mặt thực đến|mặt trụ áp|mặt phẳng áp|đường tâm chuẩn|đường thẳng áp
+Ô van và đa cạnh là biểu hiện của sai lệch|độ tròn|độ phẳng|độ song song|độ đối xứng
+Côn, phình, thắt là sai lệch|profin mặt cắt dọc|độ tròn|độ giao trục|độ vuông góc
+Kí hiệu ⊥ dùng cho dung sai|độ vuông góc|độ song song|độ đồng tâm|độ phẳng
+Kí hiệu ◎ dùng cho dung sai|độ đồng trục, đồng tâm|độ tròn|độ trụ|độ đối xứng
+Sai lệch độ song song của hai mặt phẳng được tính|Δ = a − b|Δ = a + b|Δ = (a + b)/2|Δ = a/b
+Độ đảo hướng kính toàn phần là kết quả đồng thời của|độ trụ và độ đồng trục|độ phẳng và độ thẳng|độ nhám và độ tròn|độ song song và giao trục
+Sai lệch độ giao trục là khoảng cách nhỏ nhất giữa|các đường tâm lẽ ra cắt nhau|hai mặt phẳng song song|hai vòng tròn đồng tâm|hai đỉnh nhám
+Số cấp chính xác hình dạng và vị trí theo TCVN 384-93 là|16|12|14|20
+Kí hiệu ○ dùng cho dung sai|độ tròn|độ đồng tâm|độ trụ|độ đảo
+Kí hiệu ⌭ dùng cho dung sai|độ trụ|độ tròn|độ phẳng|độ đối xứng
+Kí hiệu ⏥ (hình bình hành) dùng cho dung sai|độ phẳng|độ song song|độ thẳng|độ vuông góc
+Một gạch ngang trong khung dung sai chỉ|độ thẳng|độ phẳng|độ song song|độ đảo
+Kí hiệu ∥ dùng cho dung sai|độ song song|độ vuông góc|profin mặt cắt ngang|độ giao trục
+Kí hiệu ⌯ (ba gạch ngang) dùng cho dung sai|độ đối xứng|độ phẳng|độ song song|độ thẳng
+Kí hiệu ↗ (một mũi tên nghiêng) dùng cho dung sai|độ đảo|độ nghiêng|độ thẳng|độ giao trục
+Kí hiệu ⌰ (hai mũi tên nghiêng) dùng cho|độ đảo toàn phần|độ song song|độ đảo mặt đầu đơn|độ đối xứng
+Trong khung dung sai, ô đầu tiên ghi|kí hiệu loại sai lệch|trị số dung sai|chữ chỉ chuẩn|cấp nhám
+Trong khung dung sai, ô thứ hai ghi|trị số dung sai|kí hiệu loại sai lệch|kích thước danh nghĩa|chữ chỉ chuẩn
+Dung sai nào khi ghi không cần chuẩn?|Độ tròn|Độ song song|Độ vuông góc|Độ đảo
+Dung sai nào bắt buộc phải có chuẩn?|Độ đồng trục|Độ phẳng|Độ thẳng|Độ trụ
+Sai lệch nào thuộc sai lệch vị trí tương quan?|Độ đối xứng|Độ tròn|Độ phẳng|Độ trụ
+Sai lệch độ thẳng được xét từ profin thực đến|đường thẳng áp|vòng tròn áp|mặt trụ áp|đường tâm chuẩn
+Sai lệch độ vuông góc được biểu thị bằng|đơn vị dài trên chiều dài chuẩn|đơn vị khối lượng|cấp nhám Ra|phần trăm dung sai
+Độ đảo hướng kính được xác định khi chi tiết|quay quanh đường tâm chuẩn|đứng yên trên bàn phẳng|tịnh tiến dọc trục|được kẹp chặt không quay
+Cấp chính xác hình dạng thường được chọn theo|phương pháp gia công bề mặt|khối lượng chi tiết|đơn vị đo|số lượng chi tiết
+#Nhám bề mặt
+Nhám bề mặt là tập hợp mấp mô có|bước nhỏ, xét trong chiều dài chuẩn|bước rất lớn trên toàn chi tiết|tỉ số p/h lớn hơn 1000|chiều cao bằng dung sai
+Mấp mô được xếp vào nhám bề mặt khi|p/h ≤ 50|50 < p/h < 1000|p/h ≥ 1000|p/h = 5000
+Nhám lớn ở mối ghép có độ dôi làm|độ dôi giảm sau khi ép|độ dôi tăng sau khi ép|tăng độ bền mối ghép|không ảnh hưởng
+Với chi tiết chịu tải chu kỳ, nhám lớn làm|giảm độ bền mỏi|tăng độ bền mỏi|giảm ứng suất tập trung|tăng khả năng chống gỉ
+Ra là|sai lệch trung bình cộng của profin|chiều cao nhấp nhô mười điểm|bước nhấp nhô trung bình|chiều dài tựa của profin
+Rz được xác định từ|5 đỉnh cao nhất và 5 đáy thấp nhất|1 đỉnh cao nhất và 1 đáy thấp nhất|3 đỉnh và 3 đáy bất kỳ|mọi điểm trên đường trung bình
+TCVN chia độ nhám bề mặt thành|14 cấp|12 cấp|16 cấp|20 cấp
+Cấp nhám nào cho bề mặt nhẵn nhất?|Cấp 14|Cấp 1|Cấp 7|Cấp 5
+Thông số Ra thường được ghi cho các cấp|6 đến 12|1 đến 5|13 đến 14|1 đến 14
+Kí hiệu nhám có thêm vòng tròn chỉ bề mặt|gia công không phoi|bắt buộc cắt gọt|không quy định phương pháp|cần nhiệt luyện
+Nguyên nhân phát sinh nhám bề mặt là|biến dạng dẻo, chấn động và vết dao|sai số đọc dụng cụ|kích thước danh nghĩa quá lớn|chọn sai hệ lắp ghép
+Đơn vị của Ra và Rz trên bản vẽ là|µm|mm|cm|phút góc
+Đường chuẩn để đánh giá nhám là|đường trung bình của profin|đường đỉnh cao nhất|đường tâm chi tiết|đường đáy thấp nhất
+Mấp mô có 50 < p/h < 1000 thuộc về|sóng bề mặt|nhám bề mặt|sai lệch hình dạng|sai lệch vị trí
+Kí hiệu nhám dạng dấu √ có thêm gạch ngang chỉ bề mặt|gia công cắt gọt|gia công không phoi|không cần gia công chính xác|để nguyên phôi đúc
+Kí hiệu nhám dạng dấu √ cơ bản chỉ bề mặt|không quy định phương pháp gia công|bắt buộc mài|bắt buộc đúc|không cần đạt nhám
+Giá trị Ra = 0,8 so với Ra = 6,3 cho bề mặt|nhẵn hơn|nhám hơn|phẳng kém hơn|có kích thước nhỏ hơn
+Khi toàn bộ bề mặt có cùng độ nhám, kí hiệu được ghi ở|góc trên bên phải bản vẽ|trên từng đường kích thước|trong khung dung sai|cạnh đường tâm
+Yêu cầu nhám quá nhỏ so với chức năng sẽ|tăng chi phí gia công|giảm giá thành|giảm thời gian gia công|làm tăng dung sai
+Phương pháp đo trị số Ra, Rz chính xác là dùng|máy đo profin|thước lá|calíp hàm|dưỡng ren`;
+const T=[];let A=[];
+D.split('\n').forEach(l=>{if(l[0]=='#')T.push(l.slice(1));else{const[q,...o]=l.split('|');A.push({t:T.length-1,q,o})}});
+const $=id=>document.getElementById(id),sh=a=>{a=[...a];for(let i=a.length;--i>0;){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let L=[],i=0;
+function start(list){L=list.map(x=>({...x,s:sh(x.o),p:null}));i=0;show()}
+const pick=()=>A.filter(x=>$('top').value<0||x.t==$('top').value);
+function show(){
+const done=L.filter(x=>x.p!==null),ok=done.filter(x=>x.p===x.o[0]).length,x=L[i];
+$('st').textContent=`Câu ${L.length?i+1:0}/${L.length}. Đã làm ${done.length}, đúng ${ok}`+(done.length&&done.length==L.length?`. Điểm: ${(ok/L.length*10).toFixed(1)}/10`:'');
+$('q').textContent=x?x.q:'Không có câu nào.';$('os').textContent='';
+x&&x.s.forEach((o,k)=>{const b=document.createElement('button');b.className='o';b.textContent='abcd'[k]+') '+o;
+if(x.p!==null){b.disabled=true;if(o===x.o[0])b.className+=' ok';else if(o===x.p)b.className+=' no'}
+b.onclick=()=>{x.p=o;show()};$('os').append(b)})}
+$('top').add(new Option(`Tất cả (${A.length} câu)`,-1));T.forEach((t,k)=>$('top').add(new Option(`${t} (${A.filter(x=>x.t==k).length})`,k)));
+$('top').onchange=$('reset').onclick=()=>start(pick());
+$('mix').onclick=()=>start(sh(pick()));
+$('exam').onclick=()=>start([2,2,1,3,4,2,2].flatMap((n,t)=>sh(A.filter(x=>x.t==t)).slice(0,n)));
+$('redo').onclick=()=>{const w=L.filter(x=>x.p!==null&&x.p!==x.o[0]);w.length?start(w):$('st').textContent='Chưa có câu sai nào để làm lại.'};
+$('prev').onclick=()=>{if(i>0){i--;show()}};
+$('next').onclick=()=>{if(i<L.length-1){i++;show()}};
+start(A);
+</script></body></html>
